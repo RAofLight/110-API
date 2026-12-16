@@ -1,4 +1,4 @@
-from flask import Flask, jsonify # importing Flask 
+from flask import Flask, jsonify, request
 
 app = Flask(__name__) # Instance of Flask 
 
@@ -22,6 +22,74 @@ students_cohort_72 = ["Ryan-Anthony", "Aaron", "Shanee", "Kydani", "Jorden", "Jo
 def get_student_names():
     return jsonify(students_cohort_72) # Returning a variable
 
+# PATH PARAMETERS
+# Example 1
+# GET http://127.0.0.1:5000/greet/<Ryan-Anthony>
+@app.get("/greet/<string:student_name>")
+def say_hola_to_student(student_name):
+    return jsonify(f"Hola {student_name}") # Returning a string
+
+# Example 2
+#GET http://127.0.0.1:5000/cohorts/<72>
+@app.get('/cohorts/<int:cohort_number>')
+def get_cohort_number(cohort_number):
+    return jsonify({"cohort_num": cohort_number}) # Returning a dictionary
+
+# Example 3
+# ----- PRODUCTS -----
+products = [
+    {
+        "_id": 1,
+        "name": "Nintendo Switch",
+        "price": 499.99
+    },
+    {
+        "_id": 2,
+        "name": "Smart Refrigerator",
+        "price": 999.99
+    },
+    {
+        "_id": 3,
+        "name": "Bluetooth Speaker",
+        "price": 79.99
+    }
+]
+
+# GET http://127.0.0.1:5000/api/products -> return all the products
+@app.get('/api/products')
+def get_products():
+    return jsonify({"List of Products": products})
+
+# Example 4
+# GET http://127.0.0.1:5000/api/products/<2>
+@app.get('/api/products/<int:product_id>')
+def get_product_by_id(product_id):
+    #logic here
+    for product in products:
+        print(product["_id"])
+        if product["_id"] == product_id:
+            return jsonify({
+                "data": product
+            })
+
+    return jsonify("Product Not Found"), 404 # NOT FOUND
+
+# Example 5
+# POST http://127.0.0.1:5000/api/products -> Create a new product
+@app.post('/api/products')
+def create_product():
+    new_product = request.get_json()
+    print(new_product)
+
+    new_product["_id"] = products[-1]["_id"]+1 # Creating _id key and its value
+    products.append(new_product) # pushing new product to the products list(variable)
+
+    return jsonify({
+        "Message": "Product created Successfully"
+    }), 201 # CREATED
+
+
+
 # ----- COUPONS ----- #
 coupons = [
   {"_id": 1, "code": "WELCOME10", "discount": 10},
@@ -38,5 +106,30 @@ def get_coupons():
 @app.get('/api/coupons/count')
 def get_coupons_count():
     return jsonify(f"Coupon Count: {len(coupons)}")
+
+# POST /api/coupons
+@app.post('/api/coupons')
+def create_new_coupon():
+    new_coupon = request.get_json()
+    print(new_coupon)
+
+    new_coupon["_id"] = coupons[-1]["_id"]+1
+    coupons.append(new_coupon)
+
+    return jsonify({
+        "Message": "Coupon created successfully"
+    }), 201
+
+# GET /api/coupons/<3>
+@app.get('/api/coupons/<int:coupon_id>')
+def get_coupon_by_id(coupon_id):
+    for coupon in coupons:
+        print(coupon["_id"])
+        if coupon["_id"] == coupon_id:
+            return jsonify({
+                "data": coupon
+            })
+
+    return jsonify("Product Not Found"), 404
 
 app.run(debug=True) # Hot reload
