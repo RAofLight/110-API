@@ -88,6 +88,35 @@ def create_product():
         "Message": "Product created Successfully"
     }), 201 # CREATED
 
+# PUT http://127.0.0.1:5000/api/products/<2>
+@app.put('/api/products/<int:product_id>')
+def update_product_by_id(product_id):
+    # logic here
+    updated_product = request.get_json()
+    for product in products:
+        if product["_id"] == product_id:
+            # update the product
+            product["name"] = updated_product["name"]
+            product["price"] = updated_product["price"]
+            return jsonify({
+                "Message": "Product Updated Successfully"
+            }), 200
+
+    return jsonify({"Message": "Product Not Found"}), 404
+
+# DELETE http://127.0.0.1:5000/api/products/<2>
+@app.delete('/api/products/<int:product_id>')
+def delete_product_by_id(product_id):
+    # logic here
+    for product in products:
+        if product["_id"] == product_id:
+            products.remove(product)
+            return jsonify({
+                "Message": "Product removed Successfully"
+            }), 204
+        
+    return jsonify({"Product Not Found"}), 404
+
 
 
 # ----- COUPONS ----- #
@@ -131,5 +160,31 @@ def get_coupon_by_id(coupon_id):
             })
 
     return jsonify("Product Not Found"), 404
+
+# PUT /api/coupons/<1>
+@app.put('/api/coupons/<int:coupon_id>')
+def update_coupon_by_id(coupon_id):
+    updated_coupon = request.get_json()
+    for coupon in coupons:
+        if coupon["_id"] == coupon_id:
+            coupon["code"] = updated_coupon["code"]
+            coupon["discount"] = updated_coupon["discount"]
+            return jsonify({
+                "Message": "Coupon Successfully Updated"
+            })
+
+    return jsonify("Not Found"), 404
+
+
+# DELETE /api/coupons/<2>
+@app.delete('/api/coupons/<int:coupon_id>')
+def delete_coupon_by_id(coupon_id):
+    for coupon in coupons:
+        if coupon["_id"] == coupon_id:
+            coupons.remove(coupon)
+            return jsonify({
+                "Message": "Coupon Removed Successfully"
+            }), 204
+
 
 app.run(debug=True) # Hot reload
